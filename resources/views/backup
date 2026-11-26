@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Aplikasi Laravel')</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Les Laravel</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Beranda</a>
+                <a class="nav-link" href="/halo">Halo</a>
+                <a class="nav-link" href="/about">Tentang</a>
+                <a class="nav-link" href="{{ route('kontak.index') }}">Daftar Kontak</a>
+                <a class="nav-link" href="{{ route('catatan.index') }}">Daftar Catatan</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4 flex-grow-1">
+        @if(session('sukses'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('sukses') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @yield('content')
+    </main>
+
+    <footer class="bg-dark text-light text-center py-3 mt-auto">
+        <small>&copy; {{ date('Y') }} - Belajar Laravel 30 Hari</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+
+
+<?php
+
+use App\Http\Controllers\AboutController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\CatatanController;
+use App\Http\Controllers\HaloController;
+use App\Http\Controllers\KontakController;
+use App\Http\Controllers\TestController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [BerandaController::class, 'index']);
+
+Route::get('/halo', [HaloController::class, 'index']);
+
+Route::get('/about', [AboutController::class, 'index']);
+
+Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
+Route::get('/kontak/create', [KontakController::class, 'create'])->name('kontak.create');
+Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store');
+Route::get('/kontak/{id}', [KontakController::class, 'show'])->name('kontak.show');
+Route::get('/kontak/{id}/edit', [KontakController::class, 'edit'])->name('kontak.edit');
+Route::put('/kontak/{id}', [KontakController::class, 'update'])->name('kontak.update');
+Route::delete('/kontak/{id}', [KontakController::class, 'destroy'])->name('kontak.destroy');
+
+Route::get('/catatan', [CatatanController::class, 'index'])->name('catatan.index');
+Route::get('/catatan/tambah', [CatatanController::class, 'create'])->name('catatan.create');
+Route::post('/catatan', [CatatanController::class, 'store'])->name('catatan.store');
+Route::get('/catatan/{id}', [CatatanController::class, 'show'])->name('catatan.show');
+Route::get('/catatan/{id}/edit', [CatatanController::class, 'edit'])->name('catatan.edit');
+Route::put('/catatan/{id}', [CatatanController::class, 'update'])->name('catatan.update');
+Route::delete('/catatan/{id}', [CatatanController::class, 'destroy'])->name('catatan.destroy');
+
+Route::get('/tes-error', function () {
+    return redirect()->route('catatan.index')->with('error', 'Ini pesan error uji coba!');
+});
+
